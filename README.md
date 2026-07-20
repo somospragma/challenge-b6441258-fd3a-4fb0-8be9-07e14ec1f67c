@@ -1,15 +1,15 @@
-# Optimización de Desempeño con Caché en Aplicación de Gestión de Clientes
+# Implementación de Caché para Optimización de Desempeño
 
-Una aplicación de gestión de clientes necesita mejorar su desempeño. La carga de solicitudes ha aumentado y la respuesta del servidor se ha vuelto lenta. El equipo de desarrollo ha decidido implementar una solución de caché para reducir el tiempo de respuesta y mejorar la experiencia del usuario. El objetivo es implementar prácticas de caché utilizando al menos una herramienta como Redis o Memcached para optimizar el desempeño de la aplicación.
+En un sistema de gestión de pedidos de una tienda en línea, se ha identificado una brecha en el desempeño debido a la alta latencia en las consultas a la base de datos. El objetivo es implementar una solución de caché para reducir la latencia y mejorar la experiencia del usuario.
 
 ## Informacion General
 
 | Campo | Valor |
 |-------|-------|
 | **Tema** | Optimización de Desempeño con Caché: Redis y Memcached |
-| **Nivel** | senior-l2 |
+| **Nivel** | senior-l1 |
 | **Tipo** | practical |
-| **Tiempo estimado** | 4-6 horas |
+| **Tiempo estimado** | 4-5 horas |
 
 ## Fases del Reto
 
@@ -38,82 +38,83 @@ Una aplicación de gestión de clientes necesita mejorar su desempeño. La carga
 
 </details>
 
-### Fase 1: Análisis de Requerimientos
+### Fase 1: Identificación de Puntos de Caché
 
-**Objetivo:** Identificar las áreas de la aplicación que se beneficiarían más de la implementación de una solución de caché.
+**Objetivo:** Identificar las consultas a la base de datos que pueden beneficiarse de la implementación de una caché.
 
 **Tiempo estimado:** 1 hora
 
 **Instrucciones:**
 
-- Analiza la aplicación de gestión de clientes y determina cuáles son las consultas más frecuentes y que consumen más tiempo.
-- Identifica los datos que pueden ser almacenados en caché para reducir la carga en el servidor.
+- Analiza las operaciones del sistema y determina cuáles son las consultas que se realizan con más frecuencia y que podrían beneficiarse de una implementación de caché.
+- Considera el impacto en el desempeño y la consistencia de los datos al elegir los puntos de caché.
 
-**Entregable:** Reporte de análisis con las áreas identificadas y los datos a almacenar en caché.
+**Entregable:** Lista de consultas candidatas para la implementación de caché.
 
 <details>
 <summary>Pistas de conocimiento</summary>
 
-- Considera los patrones de acceso a datos y la frecuencia de actualización de los mismos.
-- Evalúa el impacto en el desempeño de la aplicación al almacenar ciertos datos en caché.
+- Recuerda que la caché debe ser utilizada para consultas que no cambian frecuentemente.
+- Evalúa el trade-off entre la consistencia de los datos y el desempeño.
 
 </details>
 
-### Fase 2: Diseño de la Solución de Caché
+### Fase 2: Implementación de Caché
 
-**Objetivo:** Diseñar una solución de caché que integre Redis o Memcached en la aplicación de gestión de clientes.
+**Objetivo:** Implementar una solución de caché para las consultas identificadas en la fase anterior.
 
 **Tiempo estimado:** 2 horas
 
 **Instrucciones:**
 
-- Diseña la arquitectura de la solución de caché, incluyendo la integración de Redis o Memcached.
-- Define las estrategias de caché a utilizar (por ejemplo, caché de lectura, escritura a través, escritura de vuelta).
+- Elige una herramienta de caché (Redis o Memcached) y configura la caché para las consultas seleccionadas.
+- Asegúrate de manejar correctamente los casos en los que la caché no tenga los datos solicitados.
 
-**Entregable:** Diagrama de la arquitectura de la solución de caché y documentación de las estrategias de caché.
+**Entregable:** Solución de caché implementada y funcionando para las consultas seleccionadas.
 
 <details>
 <summary>Pistas de conocimiento</summary>
 
-- Considera los pros y contras de cada estrategia de caché.
-- Evalúa la consistencia de los datos al implementar la solución de caché.
+- Recuerda manejar correctamente los casos de caché perdida o nula.
+- Evalúa el tiempo de vida de los datos en la caché y cómo afecta el desempeño.
 
 </details>
 
-### Fase 3: Implementación y Optimización
+### Fase 3: Evaluación y Optimización
 
-**Objetivo:** Implementar la solución de caché y optimizar su desempeño.
+**Objetivo:** Evaluar el desempeño del sistema con la implementación de caché y realizar optimizaciones si es necesario.
 
-**Tiempo estimado:** 3 horas
+**Tiempo estimado:** 1 hora
 
 **Instrucciones:**
 
-- Implementa la solución de caché diseñada en la fase anterior.
-- Realiza pruebas de desempeño y optimiza la configuración de la caché para lograr el mejor desempeño posible.
+- Realiza pruebas de desempeño del sistema con y sin la implementación de caché.
+- Identifica áreas de mejora y realiza las optimizaciones necesarias.
 
-**Entregable:** Código implementado de la solución de caché y reporte de pruebas de desempeño.
+**Entregable:** Reporte de desempeño con y sin la implementación de caché y optimizaciones realizadas.
 
 <details>
 <summary>Pistas de conocimiento</summary>
 
-- Considera el tamaño y la frecuencia de actualización de los datos almacenados en caché.
-- Evalúa el impacto de la configuración de la caché en el desempeño de la aplicación.
+- Recuerda evaluar el impacto en la consistencia de los datos y el desempeño.
+- Considera realizar pruebas de carga para evaluar el desempeño en condiciones de alta demanda.
 
 </details>
 
 ## Dimensiones Evaluadas
 
-- **queEs**: ¿Qué es una solución de caché y cómo puede mejorar el desempeño de una aplicación?
-- **paraQueSirve**: ¿Para qué sirve implementar una solución de caché en la aplicación de gestión de clientes?
-- **comoSeUsa**: ¿Cómo se usa Redis o Memcached para implementar una solución de caché?
-- **erroresComunes**: ¿Cuáles son los errores comunes al implementar una solución de caché y cómo se pueden evitar?
-- **queDecisionesImplica**: ¿Qué decisiones implica implementar una solución de caché y cómo afectan el desempeño de la aplicación?
+- **queEs**: ¿Qué es una caché y para qué sirve en el contexto de este reto?
+- **paraQueSirve**: ¿Cómo identificaste las consultas que se beneficiarían de una implementación de caché?
+- **comoSeUsa**: ¿Cómo configuraste la caché para las consultas seleccionadas?
+- **erroresComunes**: ¿Qué errores comunes consideras al implementar una caché y cómo los manejaste?
+- **queDecisionesImplica**: ¿Qué decisiones tomaste al elegir la herramienta de caché y configurarla?
 
 ## Criterios de Evaluacion
 
-- Identificación de las áreas de la aplicación que se beneficiarían más de la implementación de una solución de caché.
-- Diseño de una solución de caché que integre Redis o Memcached en la aplicación de gestión de clientes.
-- Implementación de la solución de caché y optimización de su desempeño.
+- Identificación de consultas candidatas para la implementación de caché.
+- Implementación correcta de una solución de caché.
+- Manejo de casos de caché perdida o nula.
+- Evaluación y optimización del desempeño del sistema con la implementación de caché.
 
 ---
 

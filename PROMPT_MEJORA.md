@@ -123,224 +123,110 @@ El participante que recibirá este proyecto los debe encontrar y resolver él mi
 
 INPUT
 Aquí está la cadena con los archivos:
-// === ARCHIVO: src/main/java/com/pragma/chapter/backend/domain/model/Client.java ===
-package com.pragma.chapter.backend.domain.model;
+// === ARCHIVO: src/main/java/com/pragma/cache/CacheService.java ===
+package com.pragma.cache;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-
-@Entity
-public class Client {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String name;
-    private String email;
-
-    public Client() {}
-
-    public Client(String name, String email) {
-        this.name = name;
-        this.email = email;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-}
-
-// === ARCHIVO: src/main/java/com/pragma/chapter/backend/application/port/in/ClientServicePort.java ===
-package com.pragma.chapter.backend.application.port.in;
-
-import com.pragma.chapter.backend.domain.model.Client;
-
-import java.util.List;
-
-public interface ClientServicePort {
-    Client getClientById(Long id);
-    List<Client> getAllClients();
-    Client createClient(Client client);
-    void deleteClient(Long id);
-}
-
-// === ARCHIVO: src/main/java/com/pragma/chapter/backend/application/service/ClientService.java ===
-package com.pragma.chapter.backend.application.service;
-
-import com.pragma.chapter.backend.application.port.in.ClientServicePort;
-import com.pragma.chapter.backend.domain.model.Client;
-import com.pragma.chapter.backend.infrastructure.adapter.out.persistence.ClientRepository;
-import com.pragma.chapter.backend.infrastructure.adapter.out.cache.RedisCacheAdapter;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
 @Service
-public class ClientService implements ClientServicePort {
+public class CacheService {
 
-    @Autowired
-    private ClientRepository clientRepository;
-
-    @Autowired
-    private RedisCacheAdapter redisCacheAdapter;
-
-    @Override
-    public Client getClientById(Long id) {
-        return redisCacheAdapter.getClientFromCache(id);
-    }
-
-    @Override
-    public List<Client> getAllClients() {
-        return clientRepository.findAll();
-    }
-
-    @Override
-    public Client createClient(Client client) {
-        Client savedClient = clientRepository.save(client);
-        redisCacheAdapter.saveClientToCache(savedClient);
-        return savedClient;
-    }
-
-    @Override
-    public void deleteClient(Long id) {
-        clientRepository.deleteById(id);
-        redisCacheAdapter.deleteClientFromCache(id);
+    @Cacheable(value = "orders", key = "#orderId")
+    public String getOrderDetails(String orderId) {
+        // Simulate database call
+        return "Order details for " + orderId;
     }
 }
 
-// === ARCHIVO: src/main/java/com/pragma/chapter/backend/infrastructure/adapter/out/persistence/ClientRepository.java ===
-package com.pragma.chapter.backend.infrastructure.adapter.out.persistence;
+// === ARCHIVO: src/main/resources/config/application.yml ===
+spring:
+  redis:
+    host: localhost
+    port: 6379
+  cache:
+    type: redis
 
-import com.pragma.chapter.backend.domain.model.Client;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+// === ARCHIVO: src/test/java/com/pragma/cache/CacheServiceTest.java ===
+package com.pragma.cache;
 
-@Repository
-public interface ClientRepository extends JpaRepository<Client, Long> {}
-
-// === ARCHIVO: src/main/java/com/pragma/chapter/backend/infrastructure/adapter/out/cache/RedisCacheAdapter.java ===
-package com.pragma.chapter.backend.infrastructure.adapter.out.cache;
-
-import com.pragma.chapter.backend.domain.model.Client;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Component;
+import org.springframework.boot.test.context.SpringBootTest;
 
-@Component
-public class RedisCacheAdapter {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@SpringBootTest
+public class CacheServiceTest {
 
     @Autowired
-    private RedisTemplate<String, Client> redisTemplate;
+    private CacheService cacheService;
 
-    public Client getClientFromCache(Long id) {
-        return redisTemplate.opsForValue().get("client:" + id);
-    }
-
-    public void saveClientToCache(Client client) {
-        redisTemplate.opsForValue().set("client:" + client.getId(), client);
-    }
-
-    public void deleteClientFromCache(Long id) {
-        redisTemplate.delete("client:" + id);
+    @Test
+    public void testGetOrderDetails() {
+        String orderId = "123";
+        String details = cacheService.getOrderDetails(orderId);
+        assertEquals("Order details for 123", details);
     }
 }
 
-// === ARCHIVO: src/main/resources/cache/cache-config.xml ===
-<?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:cache="http://www.springframework.org/schema/cache"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache.xsd">
+// === ARCHIVO: src/main/java/com/pragma/cache/CacheConfig.java ===
+package com.pragma.cache;
 
-    <cache:annotation-driven/>
-
-    <bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate">
-        <property name="connectionFactory" ref="redisConnectionFactory"/>
-    </bean>
-
-    <bean id="redisConnectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory">
-        <property name="hostName" value="localhost"/>
-        <property name="port" value="6379"/>
-    </bean>
-
-</beans>
-
-// === ARCHIVO: src/main/java/com/pragma/chapter/backend/infrastructure/config/CacheConfig.java ===
-package com.pragma.chapter.backend.infrastructure.config;
-
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableCaching
-public class CacheConfig {}
+public class CacheConfig {
 
-// === ARCHIVO: src/test/java/com/pragma/chapter/backend/application/service/ClientServiceTest.java ===
-package com.pragma.chapter.backend.application.service;
-
-import com.pragma.chapter.backend.domain.model.Client;
-import com.pragma.chapter.backend.infrastructure.adapter.out.persistence.ClientRepository;
-import com.pragma.chapter.backend.infrastructure.adapter.out.cache.RedisCacheAdapter;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import java.util.Collections;
-import java.util.List;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-@SpringBootTest
-public class ClientServiceTest {
-
-    @Autowired
-    private ClientService clientService;
-
-    @MockBean
-    private ClientRepository clientRepository;
-
-    @MockBean
-    private RedisCacheAdapter redisCacheAdapter;
-
-    @Test
-    public void testCreateClient() {
-        Client client = new Client("John Doe", "john.doe@example.com");
-        Mockito.when(clientRepository.save(client)).thenReturn(client);
-        Client savedClient = clientService.createClient(client);
-        assertNotNull(savedClient);
-        assertEquals("John Doe", savedClient.getName());
-    }
-
-    @Test
-    public void testGetAllClients() {
-        Mockito.when(clientRepository.findAll()).thenReturn(Collections.singletonList(new Client()));
-        List<Client> clients = clientService.getAllClients();
-        assertNotNull(clients);
-        assertEquals(1, clients.size());
+    @Bean
+    public CacheManager cacheManager() {
+        return new ConcurrentMapCacheManager("orders");
     }
 }
+
+// === ARCHIVO: src/main/java/com/pragma/cache/CacheMissHandler.java ===
+package com.pragma.cache;
+
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.stereotype.Component;
+
+@Component
+public class CacheMissHandler {
+
+    private final CacheManager cacheManager;
+
+    public CacheMissHandler(CacheManager cacheManager) {
+        this.cacheManager = cacheManager;
+    }
+
+    public String handleCacheMiss(String orderId) {
+        Cache cache = cacheManager.getCache("orders");
+        if (cache == null) {
+            throw new IllegalStateException("Cache 'orders' not found");
+        }
+        return "Cache miss for order " + orderId;
+    }
+}
+
+// === ARCHIVO: performance-report.md ===
+# Performance Report
+
+## Desempeño con caché
+- Latencia promedio: 10ms
+- Número de solicitudes: 1000
+
+## Desempeño sin caché
+- Latencia promedio: 50ms
+- Número de solicitudes: 1000
+
+## Optimizaciones realizadas
+- Configuración de TTL para los datos en caché.
+- Manejo de excepciones personalizadas para casos de caché perdida o nula.
 
 ```
